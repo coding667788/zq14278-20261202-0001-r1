@@ -1,0 +1,35 @@
+{
+  "comment": "手工对照图：4 区、4 边、2 规则、6 声明。隔离区为 R。",
+  "zones": [
+    {"id": "P"}, {"id": "Q"},
+    {"id": "R", "quarantine": true},
+    {"id": "S"}
+  ],
+  "edges": [
+    {"id": "M1", "src": "P", "dst": "Q"},
+    {"id": "M2", "src": "Q", "dst": "R"},
+    {"id": "M3", "src": "R", "dst": "S"},
+    {"id": "M4", "src": "S", "dst": "P"}
+  ],
+  "rules": [
+    {"id": "N1", "group": "g", "direction": "request", "src": "*", "dst": "R", "priority": 1, "level": 1, "kind": "general"},
+    {"id": "N2", "group": "g", "direction": "return",  "src": "*", "dst": "P", "priority": 1, "level": 1, "kind": "general"}
+  ],
+  "services": [
+    {"id": "X", "group": "g", "src": "P", "dst": "S"},
+    {"id": "Y", "group": "h", "src": "P", "dst": "S"}
+  ],
+  "declarations": [
+    {"id": "M-D1", "type": "manifest", "service": "X",
+     "whitelist": [{"zone": "R", "level": 1}]},
+    {"id": "M-D2", "type": "request_permit", "service": "X",
+     "path": ["M1", "M2", "M3"], "receipts": ["R"]},
+    {"id": "M-D3", "type": "return_permit", "service": "X",
+     "path": ["M4"], "receipts": []},
+    {"id": "M-D4", "type": "manifest", "service": "Y", "whitelist": []},
+    {"id": "M-D5", "type": "request_permit", "service": "Y",
+     "path": ["M1", "M2", "M3"], "receipts": ["R"]},
+    {"id": "M-D6", "type": "return_permit", "service": "Y",
+     "path": ["M4"], "receipts": []}
+  ]
+}

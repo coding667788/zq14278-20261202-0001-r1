@@ -1,0 +1,59 @@
+{
+  "comment": "主图：7 区、10 边、12 规则、8 声明。隔离区为 D、F。",
+  "zones": [
+    {"id": "A"}, {"id": "B"}, {"id": "C"},
+    {"id": "D", "quarantine": true},
+    {"id": "E"},
+    {"id": "F", "quarantine": true},
+    {"id": "G"}
+  ],
+  "edges": [
+    {"id": "E1", "src": "A", "dst": "B"},
+    {"id": "E2", "src": "B", "dst": "C"},
+    {"id": "E3", "src": "C", "dst": "D"},
+    {"id": "E4", "src": "D", "dst": "E"},
+    {"id": "E5", "src": "E", "dst": "G"},
+    {"id": "E6", "src": "G", "dst": "F"},
+    {"id": "E7", "src": "F", "dst": "A"},
+    {"id": "E8", "src": "B", "dst": "E"},
+    {"id": "E9", "src": "C", "dst": "G"},
+    {"id": "E10", "src": "E", "dst": "D"}
+  ],
+  "rules": [
+    {"id": "RQ1", "group": "web", "direction": "request", "src": "*", "dst": "D", "priority": 1, "level": 1, "kind": "strict"},
+    {"id": "RQ2", "group": "*",   "direction": "request", "src": "*", "dst": "F", "priority": 2, "level": 1, "kind": "general"},
+    {"id": "RQ3", "group": "api", "direction": "request", "src": "C", "dst": "D", "priority": 3, "level": 1, "kind": "general"},
+    {"id": "RR1", "group": "web", "direction": "return",  "src": "*", "dst": "A", "priority": 1, "level": 1, "kind": "general"},
+    {"id": "RR2", "group": "api", "direction": "return",  "src": "*", "dst": "F", "priority": 2, "level": 1, "kind": "general"},
+    {"id": "RR3", "group": "batch", "direction": "return", "src": "G", "dst": "F", "priority": 3, "level": 2, "kind": "strict"},
+    {"id": "RG1", "group": "batch", "direction": "request", "src": "*", "dst": "E", "priority": 1, "level": 1, "kind": "general"},
+    {"id": "RG2", "group": "batch", "direction": "return",  "src": "*", "dst": "*", "priority": 5, "level": 1, "kind": "general"},
+    {"id": "RW1", "group": "batch", "direction": "request", "src": "*", "dst": "C", "priority": 4, "level": 2, "kind": "general"},
+    {"id": "RX1", "group": "*",   "direction": "request", "src": "B", "dst": "E", "priority": 6, "level": 1, "kind": "general"},
+    {"id": "RX2", "group": "api", "direction": "request", "src": "*", "dst": "G", "priority": 5, "level": 1, "kind": "general"},
+    {"id": "RX3", "group": "web", "direction": "return",  "src": "*", "dst": "D", "priority": 2, "level": 2, "kind": "general"}
+  ],
+  "services": [
+    {"id": "S1", "group": "api", "src": "A", "dst": "E"},
+    {"id": "S2", "group": "web", "src": "A", "dst": "E"},
+    {"id": "S3", "group": "api", "src": "A", "dst": "E"}
+  ],
+  "declarations": [
+    {"id": "D1", "type": "manifest", "service": "S1",
+     "whitelist": [{"zone": "D", "level": 1}, {"zone": "F", "level": 1}]},
+    {"id": "D2", "type": "request_permit", "service": "S1",
+     "path": ["E1", "E2", "E3", "E4"], "receipts": ["D"]},
+    {"id": "D3", "type": "return_permit", "service": "S1",
+     "path": ["E5", "E6", "E7"], "receipts": ["F"]},
+    {"id": "D4", "type": "manifest", "service": "S2",
+     "whitelist": [{"zone": "D", "level": 2}]},
+    {"id": "D5", "type": "request_permit", "service": "S2",
+     "path": ["E1", "E2", "E3", "E4"], "receipts": ["D"]},
+    {"id": "D6", "type": "return_permit", "service": "S2",
+     "path": ["E5", "E6", "E7"], "receipts": ["F"]},
+    {"id": "D7", "type": "manifest", "service": "S3",
+     "whitelist": [{"zone": "D", "level": 1}, {"zone": "F", "level": 1}]},
+    {"id": "D8", "type": "request_permit", "service": "S3",
+     "path": ["E1", "E2", "E3", "E4"], "receipts": []}
+  ]
+}
